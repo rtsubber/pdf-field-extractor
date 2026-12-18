@@ -1,0 +1,6 @@
+# runtime
+pydantic-ai-slim[openai]>=2.82
+pypdf>=7.4
+
+# dev only: builds the synthetic test fixture
+reportlab>=5.1
