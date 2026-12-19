@@ -1,5 +1,9 @@
 # pdf-field-extractor
 
+[![tests](https://github.com/rtsubber/pdf-field-extractor/actions/workflows/tests.yml/badge.svg)](https://github.com/rtsubber/pdf-field-extractor/actions/workflows/tests.yml)
+[![python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/rtsubber/pdf-field-extractor/blob/master/requirements.txt)
+[![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/rtsubber/pdf-field-extractor/blob/master/LICENSE)
+
 Turn a PDF into validated, typed fields using a local LLM — with no string
 parsing, no regex rescue, and no data leaving the machine.
 
@@ -76,13 +80,32 @@ class; the default wiring targets Ollama.
 ## Tests
 
 ```bash
-python tests/make_fixture.py     # builds a synthetic PDF, no real data
-python tests/test_parsing.py     # coercion + rejection behaviour
-python tests/compare.py          # same document, both approaches, side by side
+python tests/make_fixture.py      # builds a synthetic PDF, no real data
+python tests/test_parsing.py      # coercion + rejection behaviour
+python tests/test_offline.py      # proves no URL points off the machine
+python tests/run_offline.py       # the suite again, with the network switched off
+python tests/compare.py           # same document, both approaches, side by side
 ```
 
 `tests/make_fixture.py` generates an entirely fictional bank statement so the
-repo can be exercised without anyone's real documents.
+repo can be exercised without anyone's real documents. Nothing in the test
+suite calls a model, so it runs anywhere, in about a second.
+
+### What CI checks
+
+`.github/workflows/tests.yml` runs on every push, on Python 3.11, 3.12 and 3.13:
+
+1. byte-compile every module
+2. `ruff check` against an explicit rule set in `ruff.toml`
+3. build the fixture and read it back with `pypdf`, asserting real extractable text
+4. run the coercion and rejection tests
+5. assert every absolute URL in the source is loopback
+6. run the suite a second time with `socket.connect` replaced by a function that
+   raises, so any test that ever grows a network call fails immediately and names
+   the address it tried to reach
+
+Step 6 is the point of the whole thing. A library that reads bank statements
+should be able to demonstrate, mechanically, that it stays on the machine.
 
 ## Privacy notes
 
@@ -96,10 +119,16 @@ the machine; nothing here does that by default.
 
 ```
 extractor.py              schema, agent wiring, PDF text, CLI
-requirements.txt
+requirements.txt          runtime deps
+requirements-dev.txt      ruff, CI only
+ruff.toml                 lint rules and the two deliberate exemptions
+.github/workflows/
+  tests.yml               the CI run described above
 tests/
   make_fixture.py         synthetic PDF generator
   test_parsing.py         coercion and rejection cases
+  test_offline.py         loopback-only URL audit
+  run_offline.py          the suite under a socket trap
   compare.py              braced-JSON vs schema-validated, side by side
 ```
 

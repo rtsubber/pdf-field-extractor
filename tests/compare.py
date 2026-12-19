@@ -10,7 +10,6 @@ would survive contact with code that expects real dates and numbers.
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import time
 import urllib.request
@@ -20,8 +19,7 @@ from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from extractor import DEFAULT_BASE_URL, DEFAULT_MODEL, build_agent, pdf_to_text
-from extractor import DocumentFields
+from extractor import DEFAULT_BASE_URL, DEFAULT_MODEL, DocumentFields, build_agent, pdf_to_text
 
 OLLAMA_GENERATE = "http://127.0.0.1:11434/api/generate"
 

@@ -1,0 +1,19 @@
+# Lint configuration. Kept explicit so CI is deterministic across ruff versions.
+target-version = "py311"
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "RUF", "PLW"]
+
+ignore = [
+    # Long lines are docstrings and printed report tables, which read worse wrapped.
+    "E501",
+    # Catching broad exceptions is the whole design: a malformed model reply or an
+    # unreadable PDF must return None and let the caller skip the file, never crash
+    # the batch. Narrowing these would reintroduce the failure mode this replaces.
+    "BLE001",
+]
+
+[lint.per-file-ignores]
+# The fixture builder is a throwaway test helper.
+"tests/make_fixture.py" = ["RUF059"]
